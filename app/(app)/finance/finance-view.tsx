@@ -48,10 +48,10 @@ export function FinanceView({ today, month, txs, categories, savings, currency }
     { name: "kind", label: "Type", type: "select", required: true, options: [{ value: "expense", label: "Expense" }, { value: "income", label: "Income" }] },
     { name: "amount", label: "Amount", type: "number", min: 0.01, step: 0.01, required: true },
     { name: "occurred_on", label: "Date", type: "date", required: true },
-    { name: "currency", label: "Currency", type: "select", required: true, options: CURRENCIES.map((c) => ({ value: c, label: c })) },
+    { name: "currency", advanced: true, label: "Currency", type: "select", required: true, options: CURRENCIES.map((c) => ({ value: c, label: c })) },
     { name: "category_id", label: "Category", type: "select", options: activeCats.map((c) => ({ value: c.id, label: `${c.kind === "income" ? "↙" : "↗"} ${c.name}` })) },
     { name: "description", label: "Description" },
-    { name: "note", label: "Note", type: "textarea" },
+    { name: "note", advanced: true, label: "Note", type: "textarea" },
   ];
   const catFields: Field[] = [
     { name: "name", label: "Name", required: true },

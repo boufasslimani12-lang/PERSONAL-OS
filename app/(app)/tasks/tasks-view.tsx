@@ -52,29 +52,29 @@ export function TasksView({ tasks, projects, goals, areas, completions }: {
 
   const fields: Field[] = [
     { name: "title", label: "Title", required: true, full: true },
-    { name: "description", label: "Description", type: "textarea" },
+    { name: "description", advanced: true, label: "Description", type: "textarea" },
     { name: "due_date", label: "Due date", type: "date" },
-    { name: "due_time", label: "Time", type: "time" },
+    { name: "due_time", advanced: true, label: "Time", type: "time" },
     { name: "priority", label: "Priority", type: "select", required: true, options: PRIORITIES },
-    { name: "status", label: "Status", type: "select", required: true, options: TASK_STATUSES },
-    { name: "project_id", label: "Project", type: "select", options: projects.map((p) => ({ value: p.id, label: p.title })) },
-    { name: "goal_id", label: "Goal", type: "select", options: goals.map((g) => ({ value: g.id, label: g.title })) },
+    { name: "status", advanced: true, label: "Status", type: "select", required: true, options: TASK_STATUSES },
+    { name: "project_id", advanced: true, label: "Project", type: "select", options: projects.map((p) => ({ value: p.id, label: p.title })) },
+    { name: "goal_id", advanced: true, label: "Goal", type: "select", options: goals.map((g) => ({ value: g.id, label: g.title })) },
     { name: "life_area_id", label: "Life area", type: "select", options: areaOptions(areas, form.record?.life_area_id ?? (form.defaults?.life_area_id as string | undefined)) },
-    { name: "category", label: "Category", placeholder: "e.g. admin, deep work" },
-    { name: "recurrence", label: "Repeats", type: "select", options: RECURRENCES, help: "Recurring tasks need a due date" },
-    { name: "recurrence_interval", label: "Every N periods", type: "number", min: 1, max: 365, required: true, showIf: (v) => !!v.recurrence && v.recurrence !== "weekdays" },
-    { name: "notes", label: "Notes", type: "textarea" },
+    { name: "category", advanced: true, label: "Category", placeholder: "e.g. admin, deep work" },
+    { name: "recurrence", advanced: true, label: "Repeats", type: "select", options: RECURRENCES, help: "Recurring tasks need a due date" },
+    { name: "recurrence_interval", advanced: true, label: "Every N periods", type: "number", min: 1, max: 365, required: true, showIf: (v) => !!v.recurrence && v.recurrence !== "weekdays" },
+    { name: "notes", advanced: true, label: "Notes", type: "textarea" },
   ];
   const projectFields: Field[] = [
     { name: "title", label: "Project name", required: true, full: true },
-    { name: "description", label: "Description", type: "textarea" },
+    { name: "description", advanced: true, label: "Description", type: "textarea" },
     { name: "status", label: "Status", type: "select", required: true, options: PROJECT_STATUSES },
-    { name: "life_area_id", label: "Life area", type: "select", options: areaOptions(areas, projectForm.record?.life_area_id ?? (projectForm.defaults?.life_area_id as string | undefined)) },
-    { name: "goal_id", label: "Goal", type: "select", options: goals.map((g) => ({ value: g.id, label: g.title })) },
-    { name: "start_date", label: "Start date", type: "date" },
+    { name: "life_area_id", advanced: true, label: "Life area", type: "select", options: areaOptions(areas, projectForm.record?.life_area_id ?? (projectForm.defaults?.life_area_id as string | undefined)) },
+    { name: "goal_id", advanced: true, label: "Goal", type: "select", options: goals.map((g) => ({ value: g.id, label: g.title })) },
+    { name: "start_date", advanced: true, label: "Start date", type: "date" },
     { name: "due_date", label: "Due date", type: "date" },
-    { name: "color", label: "Color", type: "color" },
-    { name: "notes", label: "Notes", type: "textarea" },
+    { name: "color", advanced: true, label: "Color", type: "color" },
+    { name: "notes", advanced: true, label: "Notes", type: "textarea" },
   ];
 
   async function quickAdd(e: React.FormEvent) {
@@ -95,7 +95,7 @@ export function TasksView({ tasks, projects, goals, areas, completions }: {
     <div>
       <PageHeader title="Tasks & Projects" icon={ListChecks} description="Plan, prioritise and complete your work"
         actions={<>
-          <Button variant="outline" onClick={() => projectForm.create({ status: "active", kind: "general" })}><FolderKanban /> New project</Button>
+          {view === "projects" && <Button variant="ghost" onClick={() => projectForm.create({ status: "active", kind: "general" })}><FolderKanban /> New project</Button>}
           <Button onClick={() => form.create(newDefaults())}><Plus /> New task</Button>
         </>} />
 

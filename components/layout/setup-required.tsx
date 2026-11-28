@@ -8,7 +8,7 @@ export function SetupRequired({ missing }: { missing: string[] }) {
         <span className="grid size-10 place-items-center rounded-xl bg-accent text-accent-foreground"><Settings2 className="size-5" /></span>
         <h1 className="mt-4 text-lg font-semibold">Configuration required</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Personal OS can&apos;t reach its database because these environment variables are not set for this deployment:
+          BFS Organisation can&apos;t reach its database because these environment variables are not set for this deployment:
         </p>
         <ul className="mt-3 space-y-1">
           {missing.map((m) => <li key={m}><code className="rounded bg-muted px-1.5 py-0.5 text-xs">{m}</code></li>)}

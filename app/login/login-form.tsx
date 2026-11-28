@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form";
 import { getSupabaseBrowser } from "@/lib/supabase/client";
@@ -52,9 +51,9 @@ export function LoginForm({ allowSignup }: { allowSignup: boolean }) {
   return (
     <form onSubmit={submit} className="w-full max-w-sm space-y-5 rounded-2xl border border-border bg-card p-6 shadow-xl">
       <div className="space-y-2 text-center">
-        <span className="mx-auto grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Sparkles className="size-5" /></span>
+        <span className="mx-auto grid size-11 place-items-center rounded-xl bg-foreground text-[12px] font-bold tracking-[0.06em] text-background" aria-hidden>BFS</span>
         <h1 className="text-lg font-semibold">{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
-        <p className="text-xs text-muted-foreground">Your private Personal Operating System</p>
+        <p className="text-xs text-muted-foreground">BFS Organisation — your private space to stay organised</p>
       </div>
       <div className="space-y-1">
         <Label htmlFor="email">Email</Label>

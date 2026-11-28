@@ -72,27 +72,27 @@ export function EducationView({ years, semesters, subjects, courses, chapters, l
     year: [{ name: "name", label: "Name", required: true, placeholder: "2026–2027" }, { name: "start_date", label: "Start", type: "date" }, { name: "end_date", label: "End", type: "date" }] as Field[],
     sem: [{ name: "name", label: "Name", required: true, placeholder: "Semester 1" }, { name: "start_date", label: "Start", type: "date" }, { name: "end_date", label: "End", type: "date" }] as Field[],
     subj: [
-      { name: "name", label: "Subject", required: true, full: true }, { name: "code", label: "Code" }, { name: "teacher", label: "Teacher" },
-      { name: "coefficient", label: "Coefficient / credits", type: "number", min: 0.01, required: true },
-      { name: "grade_scale", label: "Grade scale (max)", type: "number", min: 1, required: true, help: "e.g. 20, 100, 4" },
-      { name: "color", label: "Color", type: "color" },
+      { name: "name", label: "Subject", required: true, full: true }, { name: "code", advanced: true, label: "Code" }, { name: "teacher", advanced: true, label: "Teacher" },
+      { name: "coefficient", advanced: true, label: "Coefficient / credits", type: "number", min: 0.01, required: true },
+      { name: "grade_scale", advanced: true, label: "Grade scale (max)", type: "number", min: 1, required: true, help: "e.g. 20, 100, 4" },
+      { name: "color", advanced: true, label: "Color", type: "color" },
     ] as Field[],
     sess: [
       { name: "subject_id", label: "Subject", type: "select", options: subjOptions, required: true },
       { name: "started_at", label: "When", type: "datetime", required: true },
       { name: "duration_minutes", label: "Duration (minutes)", type: "number", min: 1, max: 1440, required: true },
-      { name: "notes", label: "Notes", type: "textarea" },
+      { name: "notes", advanced: true, label: "Notes", type: "textarea" },
     ] as Field[],
     assess: [
       { name: "title", label: "Title", required: true, full: true },
       { name: "subject_id", label: "Subject", type: "select", options: subjOptions, required: true },
       { name: "kind", label: "Type", type: "select", options: ASSESSMENT_KINDS, required: true },
       { name: "due_date", label: "Due / exam date", type: "date" },
-      { name: "status", label: "Status", type: "select", required: true, options: [{ value: "pending", label: "Pending" }, { value: "submitted", label: "Submitted" }, { value: "graded", label: "Graded" }] },
+      { name: "status", advanced: true, label: "Status", type: "select", required: true, options: [{ value: "pending", label: "Pending" }, { value: "submitted", label: "Submitted" }, { value: "graded", label: "Graded" }] },
       { name: "score", label: "Score", type: "number", min: 0 },
       { name: "max_score", label: "Out of", type: "number", min: 0.01 },
-      { name: "weight", label: "Weight", type: "number", min: 0.01, required: true, help: "Relative weight inside the subject" },
-      { name: "notes", label: "Notes", type: "textarea" },
+      { name: "weight", advanced: true, label: "Weight", type: "number", min: 0.01, required: true, help: "Relative weight inside the subject" },
+      { name: "notes", advanced: true, label: "Notes", type: "textarea" },
     ] as Field[],
   };
 
@@ -113,8 +113,7 @@ export function EducationView({ years, semesters, subjects, courses, chapters, l
     <div>
       <PageHeader title="Education" icon={GraduationCap} description="Academic years, semesters, subjects, courses and lessons"
         actions={<>
-          <Button variant="outline" onClick={() => assessForm.create({ kind: "exam", status: "pending", weight: 1, max_score: sem ? 20 : null })} disabled={!subjects.length}><Award /> Assessment</Button>
-          <Button onClick={() => sessForm.create({ started_at: nowLocal, duration_minutes: 45, subject_id: semSubjects[0]?.id })} disabled={!subjects.length}><Clock /> Log study</Button>
+          {subjects.length > 0 && <Button onClick={() => sessForm.create({ started_at: nowLocal, duration_minutes: 45, subject_id: semSubjects[0]?.id })}><Clock /> Log study</Button>}
         </>} />
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
@@ -169,6 +168,7 @@ export function EducationView({ years, semesters, subjects, courses, chapters, l
             </>
           )}
 
+          {tab === "assessments" && <div className="flex justify-end"><Button variant="outline" size="sm" onClick={() => assessForm.create({ kind: "exam", status: "pending", weight: 1, max_score: sem ? 20 : null })} disabled={!subjects.length}><Award /> Add assessment</Button></div>}
           {tab === "assessments" && (
             semAssess.length ? (
               <Card className="divide-y divide-border">

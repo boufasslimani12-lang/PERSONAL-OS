@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures";
+import { test, expect, openMoreOptions } from "./fixtures";
 
 const ROUTES = [
   "/dashboard", "/goals", "/tasks", "/habits", "/calendar", "/fitness", "/education", "/languages",
@@ -78,6 +78,44 @@ test.describe("every page renders", () => {
   });
 });
 
+test.describe("organisation", () => {
+  test("BFS Organisation brand, grouped navigation and Settings in the footer", async ({ page, problems }) => {
+    await page.goto("/dashboard");
+    await expect(page).toHaveTitle(/BFS Organisation/);
+    const nav = page.locator('aside nav[aria-label="Main"]');
+    for (const group of ["Today", "Plan", "Life", "Insights"]) await expect(nav).toContainText(group);
+    await expect(nav.getByRole("link")).toHaveCount(13);
+    await expect(nav.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
+    await page.locator("aside").getByRole("link", { name: "Settings" }).click();
+    await expect(page).toHaveURL(/\/settings$/);
+    void problems;
+  });
+
+  test("Learning groups Education, Languages and Skills with shared tabs", async ({ page, problems }) => {
+    await page.goto("/dashboard");
+    await page.locator('aside nav[aria-label="Main"]').getByRole("link", { name: "Learning" }).click();
+    await expect(page).toHaveURL(/\/education$/);
+    const tabs = page.getByRole("navigation", { name: "Learning" });
+    await tabs.getByRole("link", { name: "Hard skills" }).click();
+    await expect(page).toHaveURL(/\/skills\/hard$/);
+    await expect(tabs.getByRole("link", { name: "Hard skills" })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('aside nav[aria-label="Main"]').getByRole("link", { name: "Learning" })).toHaveAttribute("aria-current", "page");
+    void problems;
+  });
+
+  test("forms show the essentials; the rest is under More options", async ({ page, problems }) => {
+    await page.goto("/tasks");
+    await page.getByRole("button", { name: "New task" }).click();
+    const dialog = page.locator("dialog[open]");
+    for (const id of ["#title", "#due_date", "#priority", "#life_area_id"]) await expect(dialog.locator(id)).toBeVisible();
+    await expect(dialog.locator("#recurrence")).toHaveCount(0);
+    await dialog.getByRole("button", { name: /^More options/ }).click();
+    await expect(dialog.locator("#recurrence")).toBeVisible();
+    await page.keyboard.press("Escape");
+    void problems;
+  });
+});
+
 test.describe.serial("core journeys", () => {
   test("goal with milestone and linked task drives progress", async ({ page, problems }) => {
     await page.goto("/goals");
@@ -108,6 +146,7 @@ test.describe.serial("core journeys", () => {
     await page.getByRole("tab", { name: /Today/ }).click();
     await page.getByRole("button", { name: "New task" }).click();
     await page.fill("#title", "Daily review");
+    await openMoreOptions(page);
     await page.selectOption("#recurrence", "daily");
     await page.getByRole("button", { name: "Create", exact: true }).click();
     await page.locator("div[role=button]", { hasText: "Daily review" }).getByRole("button", { name: "Mark as done" }).click();
@@ -167,6 +206,7 @@ test.describe.serial("core journeys", () => {
     await page.fill("#title", "Weekly sync");
     await page.fill("#start_at", wall);
     await page.fill("#end_at", wall.replace("T18:00", "T19:00"));
+    await openMoreOptions(page);
     await page.selectOption("#recurrence", "weekly");
     await page.getByRole("button", { name: "Create", exact: true }).click();
     await expect(page.locator("main")).toContainText("Weekly sync");

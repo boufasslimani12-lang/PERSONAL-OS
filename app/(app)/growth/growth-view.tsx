@@ -37,16 +37,16 @@ export function GrowthView({ books, items }: { books: Row<"books">[]; items: Row
     { name: "status", label: "Status", type: "select", required: true, options: BOOK_STATUS },
     { name: "total_pages", label: "Total pages", type: "number", min: 1 },
     { name: "current_page", label: "Current page", type: "number", min: 0, required: true },
-    { name: "started_on", label: "Started", type: "date" },
-    { name: "finished_on", label: "Finished", type: "date" },
-    { name: "rating", label: "Rating (1–5)", type: "number", min: 1, max: 5 },
-    { name: "notes", label: "Notes & takeaways", type: "markdown" },
+    { name: "started_on", advanced: true, label: "Started", type: "date" },
+    { name: "finished_on", advanced: true, label: "Finished", type: "date" },
+    { name: "rating", advanced: true, label: "Rating (1–5)", type: "number", min: 1, max: 5 },
+    { name: "notes", advanced: true, label: "Notes & takeaways", type: "markdown" },
   ];
   const itemFields: Field[] = [
     { name: "title", label: "Title", required: true, full: true },
     { name: "description", label: kind?.value === "reflection" || kind?.value === "lesson" ? "Content" : "Description", type: kind?.value === "reflection" ? "markdown" : "textarea" },
     { name: "occurred_on", label: "Date", type: "date" },
-    { name: "url", label: "Link", type: "url" },
+    { name: "url", advanced: true, label: "Link", type: "url" },
     ...(kind?.tracked ? ([{ name: "status", label: "Status", type: "select", required: true, options: ITEM_STATUS }, { name: "progress", label: "Progress (%)", type: "number", min: 0, max: 100, required: true }] as Field[]) : []),
   ];
 

@@ -41,6 +41,10 @@ tests/                    engine unit tests
 ## Active / inactive life areas
 `life_areas.is_active` is the single switch (Settings → Life areas). `lib/life-areas.ts` decides its effects:
 - **Navigation**: the app layout reads the areas on every render and hides the module page of each inactive area
+- **Navigation groups**: `lib/nav.ts` defines 13 entries in four groups (Today, Plan, Life, Insights). The Learning entry
+  covers `/education`, `/languages`, `/skills/hard`, `/skills/soft` (route group `app/(app)/(learning)/`, shared tab bar);
+  it points at the first visible page, so deactivating Education makes Learning open Languages. `lib/server/life-areas.ts`
+  (`getNavAreas`, request-cached) feeds both the shell and the Learning layout.
   (`AREA_HREF`; *Mind & Reflection* maps to Journal & Notes). The page stays reachable by URL and shows a notice.
 - **Scoring**: `loadLifeSnapshot()` scores active areas only, so the dashboard and analytics exclude inactive ones.
 - **Selectors**: new records offer active areas only (`areaOptions`); a record already linked to an inactive area

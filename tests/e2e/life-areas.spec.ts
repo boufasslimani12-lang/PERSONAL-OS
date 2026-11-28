@@ -29,15 +29,15 @@ test.describe.serial("life area active / inactive", () => {
 
   test("deactivating hides the area everywhere and persists", async ({ page, problems }) => {
     await page.goto("/settings");
-    await expect(sidebarLink(page, "Fitness & Health")).toBeVisible();
+    await expect(sidebarLink(page, "Health")).toBeVisible();
     await setActive(page, "Fitness & Health", false);
 
     // 2. sidebar
-    await expect(sidebarLink(page, "Fitness & Health")).toHaveCount(0);
+    await expect(sidebarLink(page, "Health")).toHaveCount(0);
     // 3. persists after refresh
     await page.reload();
     await expect(toggle(page, "Fitness & Health")).not.toBeChecked();
-    await expect(sidebarLink(page, "Fitness & Health")).toHaveCount(0);
+    await expect(sidebarLink(page, "Health")).toHaveCount(0);
 
     // 4. analytics + dashboard exclude it from scoring
     await page.goto("/analytics");
@@ -70,7 +70,7 @@ test.describe.serial("life area active / inactive", () => {
 
   test("reactivating restores it everywhere", async ({ page, problems }) => {
     await setActive(page, "Fitness & Health", true);
-    await expect(sidebarLink(page, "Fitness & Health")).toBeVisible();
+    await expect(sidebarLink(page, "Health")).toBeVisible();
     await page.reload();
     await expect(toggle(page, "Fitness & Health")).toBeChecked();
     await page.goto("/analytics");
@@ -89,8 +89,13 @@ test.describe.serial("life area active / inactive", () => {
     await setActive(page, "Religion", false);
     await setActive(page, "Mind & Reflection", false);
     await page.reload();
-    for (const name of ["Education", "Religion", "Journal & Notes"]) await expect(sidebarLink(page, name)).toHaveCount(0);
+    for (const name of ["Religion", "Journal"]) await expect(sidebarLink(page, name)).toHaveCount(0);
     await expect(sidebarLink(page, "Finance")).toBeVisible();
+    // Learning stays (other learning areas are active) but now opens Languages and has no Education tab
+    await expect(sidebarLink(page, "Learning")).toHaveAttribute("href", "/languages");
+    await page.goto("/languages");
+    await expect(page.getByRole("navigation", { name: "Learning" }).getByRole("link", { name: "Education" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Learning" }).getByRole("link", { name: "Languages" })).toBeVisible();
     await page.goto("/analytics");
     for (const name of ["Education", "Religion", "Mind & Reflection"]) await expect(page.locator("table tbody tr", { hasText: name })).toHaveCount(0);
     await expect(page.locator("main")).toContainText("of 7 life areas");
@@ -99,7 +104,8 @@ test.describe.serial("life area active / inactive", () => {
     await setActive(page, "Religion", true);
     await setActive(page, "Mind & Reflection", true);
     await page.reload();
-    for (const name of ["Education", "Religion", "Journal & Notes"]) await expect(sidebarLink(page, name)).toBeVisible();
+    for (const name of ["Learning", "Religion", "Journal"]) await expect(sidebarLink(page, name)).toBeVisible();
+    await expect(sidebarLink(page, "Learning")).toHaveAttribute("href", "/education");
     void problems;
   });
 });

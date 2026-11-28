@@ -43,11 +43,11 @@ export function CareerView({ projects, tasks, milestones, resources, goals, care
     { name: "description", label: "Description", type: "textarea" },
     { name: "kind", label: "Type", type: "select", required: true, options: KINDS.map((k) => ({ value: k.value, label: k.single })) },
     { name: "status", label: "Status", type: "select", required: true, options: PROJECT_STATUSES },
-    { name: "goal_id", label: "Linked goal", type: "select", options: goals.map((g) => ({ value: g.id, label: g.title })) },
-    { name: "start_date", label: "Start", type: "date" },
+    { name: "goal_id", advanced: true, label: "Linked goal", type: "select", options: goals.map((g) => ({ value: g.id, label: g.title })) },
+    { name: "start_date", advanced: true, label: "Start", type: "date" },
     { name: "due_date", label: "Deadline", type: "date" },
-    { name: "learning_requirements", label: "Learning requirements", type: "textarea", help: "Skills or knowledge you need to acquire" },
-    { name: "notes", label: "Notes", type: "markdown" },
+    { name: "learning_requirements", advanced: true, label: "Learning requirements", type: "textarea", help: "Skills or knowledge you need to acquire" },
+    { name: "notes", advanced: true, label: "Notes", type: "markdown" },
   ];
 
   const active = projects.filter((p) => !p.archived_at);

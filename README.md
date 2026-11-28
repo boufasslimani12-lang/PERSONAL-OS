@@ -1,6 +1,6 @@
-# Personal OS
+# BFS Organisation
 
-A private, single-user **Personal Operating System**: one coherent app to plan, track and improve every
+A private, single-user **personal organisation app** (codebase name: Personal OS): one coherent app to plan, track and improve every
 important area of life — goals, tasks, habits, calendar, fitness, education, languages, skills, career,
 religion, finance, personal growth and journaling — with an honest analytics engine on top.
 

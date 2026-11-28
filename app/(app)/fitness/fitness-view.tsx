@@ -40,9 +40,9 @@ export function FitnessView({ programsAvailable, programs, exercises, days, dayE
   const exFields: Field[] = [
     { name: "name", label: "Name", required: true, full: true },
     { name: "category", label: "Category", type: "select", required: true, options: CATEGORIES },
-    { name: "muscle_group", label: "Muscle group" },
-    { name: "equipment", label: "Equipment" },
-    { name: "instructions", label: "Instructions", type: "textarea" },
+    { name: "muscle_group", advanced: true, label: "Muscle group" },
+    { name: "equipment", advanced: true, label: "Equipment" },
+    { name: "instructions", advanced: true, label: "Instructions", type: "textarea" },
   ];
 
   return (
@@ -149,13 +149,13 @@ function BodyMetrics({ metrics }: { metrics: Row<"body_metrics">[] }) {
   const fields: Field[] = [
     { name: "measured_on", label: "Date", type: "date", required: true },
     { name: "weight_kg", label: "Weight (kg)", type: "number", min: 1, max: 500 },
-    { name: "height_cm", label: "Height (cm)", type: "number", min: 30, max: 260 },
-    { name: "body_fat_pct", label: "Body fat (%)", type: "number", min: 0, max: 100 },
-    { name: "waist_cm", label: "Waist (cm)", type: "number", min: 0, max: 400 },
-    { name: "chest_cm", label: "Chest (cm)", type: "number", min: 0, max: 400 },
-    { name: "arm_cm", label: "Arm (cm)", type: "number", min: 0, max: 200 },
-    { name: "thigh_cm", label: "Thigh (cm)", type: "number", min: 0, max: 200 },
-    { name: "hips_cm", label: "Hips (cm)", type: "number", min: 0, max: 400 },
+    { name: "height_cm", advanced: true, label: "Height (cm)", type: "number", min: 30, max: 260 },
+    { name: "body_fat_pct", advanced: true, label: "Body fat (%)", type: "number", min: 0, max: 100 },
+    { name: "waist_cm", advanced: true, label: "Waist (cm)", type: "number", min: 0, max: 400 },
+    { name: "chest_cm", advanced: true, label: "Chest (cm)", type: "number", min: 0, max: 400 },
+    { name: "arm_cm", advanced: true, label: "Arm (cm)", type: "number", min: 0, max: 200 },
+    { name: "thigh_cm", advanced: true, label: "Thigh (cm)", type: "number", min: 0, max: 200 },
+    { name: "hips_cm", advanced: true, label: "Hips (cm)", type: "number", min: 0, max: 400 },
     { name: "notes", label: "Notes", type: "textarea" },
   ];
   return (

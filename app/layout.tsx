@@ -6,8 +6,8 @@ import { ConfirmProvider } from "@/components/ui/confirm";
 import { themeScript } from "@/components/layout/theme-toggle";
 
 export const metadata: Metadata = {
-  title: { default: "Personal OS", template: "%s · Personal OS" },
-  description: "A private operating system for your goals, habits, health, learning and finances.",
+  title: { default: "BFS Organisation", template: "%s · BFS Organisation" },
+  description: "Your private space to organise goals, tasks, habits, health, learning and finances.",
   robots: { index: false, follow: false },
 };
 

@@ -56,3 +56,9 @@ export async function createIsolatedUser(baseURL: string, label: string): Promis
   await browser.close();
   return path;
 }
+
+/** Opens the "More options" section of the open form dialog (secondary fields live there). */
+export async function openMoreOptions(page: import("@playwright/test").Page) {
+  const toggle = page.locator("dialog[open]").last().getByRole("button", { name: /^More options/ });
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+}

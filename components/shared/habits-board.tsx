@@ -52,17 +52,17 @@ export function HabitsBoard({ module, title, description, habits, logs, areas, w
 
   const fields: Field[] = [
     { name: "name", label: "Name", required: true, full: true },
-    { name: "description", label: "Description", type: "textarea" },
+    { name: "description", advanced: true, label: "Description", type: "textarea" },
     { name: "kind", label: "Type", type: "select", required: true, options: [{ value: "binary", label: "Yes / No" }, { value: "measurable", label: "Measurable (quantity, duration…)" }] },
     { name: "unit", label: "Unit", placeholder: "pages, minutes, glasses…", showIf: (v) => v.kind === "measurable" },
     { name: "target_value", label: "Daily target", type: "number", min: 0.01, required: true, showIf: (v) => v.kind === "measurable" },
     { name: "frequency", label: "Frequency", type: "select", required: true, options: [{ value: "daily", label: "Every day" }, { value: "weekly", label: "N times per week" }, { value: "custom", label: "Specific days" }] },
     { name: "times_per_week", label: "Times per week", type: "number", min: 1, max: 7, required: true, showIf: (v) => v.frequency === "weekly" },
     { name: "days_of_week", label: "Days (0=Sun … 6=Sat)", type: "tags", placeholder: "1, 3, 5", showIf: (v) => v.frequency === "custom", help: "Comma-separated day numbers" },
-    { name: "category", label: categoryLabel },
-    { name: "life_area_id", label: "Life area", type: "select", options: areaOptions(areas, form.record?.life_area_id ?? (form.defaults?.life_area_id as string | undefined)) },
-    { name: "start_date", label: "Start date", type: "date", required: true, help: "Days before this are not counted" },
-    { name: "color", label: "Color", type: "color" },
+    { name: "category", advanced: true, label: categoryLabel },
+    { name: "life_area_id", advanced: true, label: "Life area", type: "select", options: areaOptions(areas, form.record?.life_area_id ?? (form.defaults?.life_area_id as string | undefined)) },
+    { name: "start_date", advanced: true, label: "Start date", type: "date", required: true, help: "Days before this are not counted" },
+    { name: "color", advanced: true, label: "Color", type: "color" },
   ];
 
   const detail = detailId ? habits.find((h) => h.id === detailId) : null;

@@ -43,26 +43,27 @@ export function ProgressRing({ value, size = 64, stroke = 6, color, label }: { v
 export function EmptyState({ icon: Icon, title, description, action, className }: { icon?: LucideIcon; title: string; description?: string; action?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-10 text-center", className)}>
-      {Icon && <div className="mb-3 grid size-10 place-items-center rounded-full bg-muted text-muted-foreground"><Icon className="size-5" /></div>}
-      <p className="text-sm font-medium">{title}</p>
+      {Icon && <div className="mb-3 grid size-11 place-items-center rounded-full bg-accent text-accent-foreground"><Icon className="size-5" /></div>}
+      <p className="text-sm font-medium text-balance">{title}</p>
       {description && <p className="mt-1 max-w-sm text-xs text-muted-foreground">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
 
+/** Page title, one-line purpose and (ideally one) primary action. The icon is decorative and kept small. */
 export function PageHeader({ title, description, icon: Icon, actions }: { title: string; description?: string; icon?: LucideIcon; actions?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div className="flex items-center gap-3">
-        {Icon && <div className="grid size-10 place-items-center rounded-xl bg-accent text-accent-foreground"><Icon className="size-5" /></div>}
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
-          {description && <p className="text-sm text-muted-foreground">{description}</p>}
-        </div>
+    <header className="mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+      <div className="min-w-0">
+        <h1 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight text-balance sm:text-2xl">
+          {Icon && <Icon className="size-5 shrink-0 text-primary" aria-hidden />}
+          {title}
+        </h1>
+        {description && <p className="mt-1 max-w-[65ch] text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-    </div>
+    </header>
   );
 }
 

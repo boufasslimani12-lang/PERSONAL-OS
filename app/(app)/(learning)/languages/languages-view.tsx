@@ -31,15 +31,15 @@ export function LanguagesView({ languages, sessions, vocab, resources }: { langu
     { name: "weekly_goal_minutes", label: "Weekly goal (minutes)", type: "number", min: 0, required: true },
     { name: "current_level", label: "Current level", type: "select", required: true, options: CEFR.map((c) => ({ value: c, label: c })) },
     { name: "target_level", label: "Target level", type: "select", required: true, options: CEFR.slice(1).map((c) => ({ value: c, label: c })) },
-    { name: "target_date", label: "Target date", type: "date" },
-    { name: "notes", label: "Notes / goals", type: "textarea" },
+    { name: "target_date", advanced: true, label: "Target date", type: "date" },
+    { name: "notes", advanced: true, label: "Notes / goals", type: "textarea" },
   ];
   const sessFields: Field[] = [
     { name: "language_id", label: "Language", type: "select", required: true, options: active.map((l) => ({ value: l.id, label: l.name })) },
     { name: "skill", label: "Skill", type: "select", required: true, options: LANGUAGE_SKILLS.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) })) },
     { name: "session_date", label: "Date", type: "date", required: true },
     { name: "duration_minutes", label: "Minutes", type: "number", min: 1, max: 1440, required: true },
-    { name: "notes", label: "Notes", type: "textarea" },
+    { name: "notes", advanced: true, label: "Notes", type: "textarea" },
   ];
   const vocabFields: Field[] = [
     { name: "term", label: "Word / phrase", required: true },
@@ -57,8 +57,8 @@ export function LanguagesView({ languages, sessions, vocab, resources }: { langu
     <div>
       <PageHeader title="Languages" icon={Languages} description="Levels, practice time per skill and vocabulary review"
         actions={<>
-          <Button variant="outline" onClick={() => langForm.create({ current_level: "A1", target_level: "B2", weekly_goal_minutes: 180 })}><Plus /> Language</Button>
-          <Button disabled={!active.length} onClick={() => sessForm.create({ language_id: active[0]?.id, skill: "vocabulary", session_date: today, duration_minutes: 30 })}><Clock /> Log session</Button>
+          {active.length > 0 && <Button variant="ghost" onClick={() => langForm.create({ current_level: "A1", target_level: "B2", weekly_goal_minutes: 180 })}><Plus /> Add language</Button>}
+          {active.length > 0 && <Button onClick={() => sessForm.create({ language_id: active[0]?.id, skill: "vocabulary", session_date: today, duration_minutes: 30 })}><Clock /> Log session</Button>}
         </>} />
       {!active.length ? (
         <EmptyState icon={Languages} title="Add a language you're learning" description="Set your current and target CEFR level and a weekly time goal." action={<Button onClick={() => langForm.create({ current_level: "A1", target_level: "B2", weekly_goal_minutes: 180 })}><Plus /> Add language</Button>} />

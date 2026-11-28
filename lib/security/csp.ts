@@ -1,4 +1,4 @@
-// Content-Security-Policy for Personal OS. Pure function so it can be unit-tested.
+// Content-Security-Policy for BFS Organisation. Pure function so it can be unit-tested.
 //  * scripts: per-request nonce + 'strict-dynamic' (Next.js applies the nonce to its own inline scripts)
 //  * styles: 'unsafe-inline' is required for style="" attributes (React, Recharts); nonces cannot cover attributes
 //  * connect: the app itself and the Supabase project (REST, Auth, Storage over https; Realtime over wss)

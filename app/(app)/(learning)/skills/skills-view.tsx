@@ -31,11 +31,11 @@ export function SkillsView({ kind, skills, sessions, assessments, milestones, re
 
   const fields: Field[] = [
     { name: "name", label: "Skill", required: true },
-    { name: "category", label: "Category", placeholder: kind === "hard" ? "Programming, Design…" : "Interpersonal, Self-management…" },
+    { name: "category", advanced: true, label: "Category", placeholder: kind === "hard" ? "Programming, Design…" : "Interpersonal, Self-management…" },
     { name: "current_level", label: "Current level (0–10)", type: "number", min: 0, max: 10, required: true },
     { name: "target_level", label: "Target level (1–10)", type: "number", min: 1, max: 10, required: true },
-    { name: "description", label: "Description", type: "textarea" },
-    { name: "improvement_plan", label: kind === "hard" ? "Learning roadmap" : "Improvement plan", type: "markdown" },
+    { name: "description", advanced: true, label: "Description", type: "textarea" },
+    { name: "improvement_plan", advanced: true, label: kind === "hard" ? "Learning roadmap" : "Improvement plan", type: "markdown" },
   ];
   const sessFields: Field[] = [
     { name: "session_date", label: "Date", type: "date", required: true },

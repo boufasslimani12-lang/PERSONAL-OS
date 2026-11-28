@@ -28,6 +28,8 @@ export interface Field {
   help?: string;
   /** span both columns of the grid */
   full?: boolean;
+  /** shown under "More options" — keep forms short; everyday fields stay visible */
+  advanced?: boolean;
   /** hide unless predicate on current values is true */
   showIf?: (values: Record<string, unknown>) => boolean;
 }
@@ -126,6 +128,11 @@ export function EntityForm({ table, title, description, fields, open, onClose, r
   }
 
   const visible = fields.filter((f) => !f.showIf || f.showIf(values));
+  const [moreOpen, setMoreOpen] = React.useState(false);
+  const [moreKey, setMoreKey] = React.useState(resetKey);
+  if (moreKey !== resetKey) { setMoreKey(resetKey); setMoreOpen(false); }
+  const basic = visible.filter((f) => !f.advanced);
+  const advanced = visible.filter((f) => f.advanced);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -136,6 +143,7 @@ export function EntityForm({ table, title, description, fields, open, onClose, r
       const errs: Record<string, string> = {};
       for (const issue of result.error.issues) errs[String(issue.path[0])] = issue.message;
       setErrors(errs);
+      if (advanced.some((f) => errs[f.name])) setMoreOpen(true);
       return;
     }
     let payload: Values = { ...(result.data as Values), ...extra };
@@ -154,12 +162,10 @@ export function EntityForm({ table, title, description, fields, open, onClose, r
   }
 
   const set = (name: string, v: unknown) => setValues((s) => ({ ...s, [name]: v }));
-
-  return (
-    <Dialog open={open} onClose={onClose} title={title} description={description}>
-      <form onSubmit={submit} className="space-y-4" noValidate>
+  // A render function (not a nested component) so inputs keep their identity and focus while typing.
+  const renderFields = (list: Field[]) => (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {visible.map((f) => (
+          {list.map((f) => (
             <div key={f.name} className={cn("space-y-1", (f.full || f.type === "textarea" || f.type === "markdown") && "sm:col-span-2", f.type === "checkbox" && "flex items-center gap-2 space-y-0 self-end py-2")}>
               {f.type === "checkbox" ? (
                 <>
@@ -180,6 +186,22 @@ export function EntityForm({ table, title, description, fields, open, onClose, r
             </div>
           ))}
         </div>
+  );
+
+  return (
+    <Dialog open={open} onClose={onClose} title={title} description={description}>
+      <form onSubmit={submit} className="space-y-4" noValidate>
+        {renderFields(basic)}
+        {advanced.length > 0 && (
+          <div className="rounded-lg border border-border">
+            <button type="button" onClick={() => setMoreOpen(!moreOpen)} aria-expanded={moreOpen}
+              className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-medium text-muted-foreground hover:text-foreground">
+              <span>More options</span>
+              <span aria-hidden className={cn("transition-transform", moreOpen && "rotate-180")}>⌄</span>
+            </button>
+            {moreOpen && <div className="border-t border-border p-3">{renderFields(advanced)}</div>}
+          </div>
+        )}
         <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
           <div>
             {record && allowDelete && (

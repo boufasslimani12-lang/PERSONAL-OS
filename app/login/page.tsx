@@ -11,7 +11,7 @@ export default function LoginPage() {
   const missing = missingSupabaseEnv();
   if (missing.length) return <SetupRequired missing={missing} />;
   return (
-    <div className="grid min-h-dvh place-items-center bg-[radial-gradient(ellipse_at_top,var(--accent),transparent_60%)] p-4">
+    <div className="grid min-h-dvh place-items-center bg-background p-4">
       <Suspense>
         <LoginForm allowSignup={process.env.NEXT_PUBLIC_ALLOW_SIGNUP === "true"} />
       </Suspense>

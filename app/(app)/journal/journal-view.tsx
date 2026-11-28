@@ -62,9 +62,7 @@ export function JournalView({ notes, areas, goals, projects, habits }: {
     <div>
       <PageHeader title="Journal & Notes" icon={NotebookPen} description={`Private entries · ${streak}-day journaling streak`}
         actions={<>
-          <Button variant="outline" onClick={() => startNew("weekly")}>Weekly reflection</Button>
-          <Button variant="outline" onClick={() => startNew("monthly")}>Monthly review</Button>
-          <Button variant="outline" onClick={() => startNew("note")}><Plus /> Note</Button>
+          <Button variant="ghost" onClick={() => startNew("note")}><Plus /> New note</Button>
           <Button onClick={() => startNew("daily")}><NotebookPen /> {todayDaily ? "Today's entry" : "Write today"}</Button>
         </>} />
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -153,7 +151,11 @@ function NoteEditor({ note, areas, goals, projects, habits, onClose }: {
       <div className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-[1fr_10rem_10rem]">
           <Input placeholder="Title" value={v.title ?? ""} onChange={(e) => set("title", e.target.value)} aria-label="Title" />
-          <Select value={v.kind} onChange={(e) => set("kind", e.target.value)} aria-label="Type">{(Object.keys(KIND_LABEL) as Kind[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</Select>
+          <Select value={v.kind} aria-label="Type" onChange={(e) => {
+            const k = e.target.value as Kind;
+            const untouched = !v.content?.trim() || v.content === TEMPLATES[(v.kind as Kind) ?? "note"];
+            setV((s) => ({ ...s, kind: k, ...(note.id || !untouched ? {} : { content: TEMPLATES[k], entry_date: k === "weekly" ? startOfWeekISO(todayISO()) : k === "monthly" ? startOfMonthISO(todayISO()) : todayISO() }) }));
+          }}>{(Object.keys(KIND_LABEL) as Kind[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</Select>
           <Input type="date" value={v.entry_date ?? ""} onChange={(e) => set("entry_date", e.target.value)} aria-label="Date" />
         </div>
         <div className="flex items-center justify-between">

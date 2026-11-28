@@ -32,7 +32,7 @@ test.describe.serial("dashboard", () => {
 
   test("quick actions open each module's own create dialog", async ({ page, problems }) => {
     await page.goto("/dashboard");
-    await page.getByRole("link", { name: "Task", exact: true }).click();
+    await page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Task", exact: true }).click();
     await expect(page).toHaveURL(/\/tasks$/);
     await expect(page.locator("dialog[open]")).toContainText("New task");
     await page.fill("#title", "Ship the dashboard");
@@ -43,14 +43,14 @@ test.describe.serial("dashboard", () => {
     await expect(page.locator("dialog[open]")).toHaveCount(0);
 
     await page.goto("/dashboard");
-    await page.getByRole("link", { name: "Habit", exact: true }).click();
+    await page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Habit", exact: true }).click();
     await expect(page.locator("dialog[open]")).toContainText("New");
     await page.fill("#name", "Stretch");
     await page.getByRole("button", { name: "Create", exact: true }).click();
     await expect(page.locator("dialog[open]")).toHaveCount(0);
 
     await page.goto("/dashboard");
-    await page.getByRole("link", { name: "Goal", exact: true }).click();
+    await page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Goal", exact: true }).click();
     await expect(page.locator("dialog[open]")).toContainText("New goal");
     await page.fill("#title", "Launch Personal OS");
     await page.fill("#target_date", isoInCasablanca(5));
@@ -58,11 +58,11 @@ test.describe.serial("dashboard", () => {
     await expect(page.locator("dialog[open]")).toHaveCount(0);
 
     await page.goto("/dashboard");
-    await page.getByRole("link", { name: "Journal", exact: true }).click();
+    await page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Journal", exact: true }).click();
     await expect(page.locator("dialog[open]")).toContainText("New daily journal");
     await page.keyboard.press("Escape");
     await page.goto("/dashboard");
-    await page.getByRole("link", { name: "Open Calendar" }).click();
+    await page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Open Calendar" }).click();
     await expect(page).toHaveURL(/\/calendar/);
     void problems;
   });

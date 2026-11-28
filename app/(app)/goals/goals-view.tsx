@@ -62,7 +62,7 @@ export function GoalsView({ goals, milestones, tasks, areas, progress }: {
 
   const fields: Field[] = [
     { name: "title", label: "Title", required: true, full: true },
-    { name: "description", label: "Description", type: "textarea" },
+    { name: "description", advanced: true, label: "Description", type: "textarea" },
     { name: "level", label: "Level", type: "select", required: true, options: GOAL_LEVELS },
     {
       name: "parent_id", label: "Parent goal", type: "select",
@@ -70,13 +70,13 @@ export function GoalsView({ goals, milestones, tasks, areas, progress }: {
       help: "Annual → Quarterly → Monthly → Weekly",
     },
     { name: "life_area_id", label: "Life area", type: "select", options: areaOptions(areas, form.record?.life_area_id ?? (form.defaults?.life_area_id as string | undefined)) },
-    { name: "priority", label: "Priority", type: "select", required: true, options: PRIORITIES },
-    { name: "start_date", label: "Start date", type: "date" },
+    { name: "priority", advanced: true, label: "Priority", type: "select", required: true, options: PRIORITIES },
+    { name: "start_date", advanced: true, label: "Start date", type: "date" },
     { name: "target_date", label: "Target date", type: "date" },
-    { name: "status", label: "Status", type: "select", required: true, options: GOAL_STATUSES },
-    { name: "progress_mode", label: "Progress", type: "select", required: true, options: [{ value: "auto", label: "Automatic (sub-goals, milestones, tasks)" }, { value: "manual", label: "Manual" }] },
-    { name: "manual_progress", label: "Manual progress (%)", type: "number", min: 0, max: 100, required: true, showIf: (v) => v.progress_mode === "manual" },
-    { name: "notes", label: "Notes", type: "textarea" },
+    { name: "status", advanced: true, label: "Status", type: "select", required: true, options: GOAL_STATUSES },
+    { name: "progress_mode", advanced: true, label: "Progress", type: "select", required: true, options: [{ value: "auto", label: "Automatic (sub-goals, milestones, tasks)" }, { value: "manual", label: "Manual" }] },
+    { name: "manual_progress", advanced: true, label: "Manual progress (%)", type: "number", min: 0, max: 100, required: true, showIf: (v) => v.progress_mode === "manual" },
+    { name: "notes", advanced: true, label: "Notes", type: "textarea" },
   ];
 
   const detail = detailId ? goals.find((g) => g.id === detailId) : null;

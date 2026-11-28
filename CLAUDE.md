@@ -1,4 +1,4 @@
-# CLAUDE.md — working on Personal OS
+# CLAUDE.md — working on BFS Organisation (Personal OS codebase)
 
 Private single-user life-management app. Next.js 16 App Router + Supabase. Read `docs/ARCHITECTURE.md` first.
 
@@ -13,8 +13,12 @@ Private single-user life-management app. Next.js 16 App Router + Supabase. Read 
 - **Never pass functions or components (e.g. Lucide icons) from a Server Component to a Client Component.**
   Pass strings/data instead (charts take `valueFormat`, not `format`, from server code).
 - **Mutations** happen client-side via `useDb()` (`lib/hooks/use-db.ts`) → Supabase with RLS → `router.refresh()`.
+- **Navigation**: `lib/nav.ts` holds 13 grouped entries (Today / Plan / Life / Insights). Education, Languages and
+  Hard/Soft skills live under one "Learning" entry (`app/(app)/(learning)/` route group with section tabs). Don't add
+  top-level entries — group instead. One primary action per page header.
 - **Forms**: use `EntityForm` (`components/forms/entity-form.tsx`) with a `Field[]` config; it validates with Zod,
   converts empty strings to `null` and handles create/update/delete.
+  Mark rarely-used fields `advanced: true` so they sit under "More options".
 - **Calculations** live in `lib/engine/*` as pure functions with relative `.ts` imports so `node --test` can run them.
   Any new metric must be added there, unit-tested, and documented in `docs/ANALYTICS.md`.
 - Dates: calendar dates are ISO strings (`YYYY-MM-DD`) handled by `lib/dates.ts` — don't use `new Date("YYYY-MM-DD")` (UTC drift).

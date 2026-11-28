@@ -5,20 +5,18 @@ import { missingSupabaseEnv } from "@/lib/supabase/config";
 import { DateProvider } from "@/components/providers/date-provider";
 import { getDateContext } from "@/lib/server/date-context";
 import { InactiveAreaNotice } from "@/components/layout/inactive-area-notice";
-import { inactiveAreaPages } from "@/lib/life-areas";
+import { getNavAreas } from "@/lib/server/life-areas";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const missing = missingSupabaseEnv();
   if (missing.length) return <SetupRequired missing={missing} />;
   const { supabase, user } = await requireUser();
-  const [{ data: profile }, { data: areas }, dates] = await Promise.all([
+  const [{ data: profile }, { inactivePages, hiddenHrefs }, dates] = await Promise.all([
     supabase.from("profiles").select("display_name").eq("user_id", user.id).maybeSingle(),
     // Read on every render (router.refresh included), so toggling an area in Settings updates the navigation at once.
-    supabase.from("life_areas").select("id,key,name,is_active").order("sort_order"),
+    getNavAreas(),
     getDateContext(),
   ]);
-  const inactivePages = inactiveAreaPages(areas ?? []);
-  const hiddenHrefs = inactivePages.map((p) => p.href);
   return (
     <DateProvider timeZone={dates.tz} rules={dates.rules}>
     <div className="flex min-h-dvh">

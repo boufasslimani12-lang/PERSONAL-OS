@@ -34,15 +34,15 @@ export function CalendarView({ today, anchor, view, items, events }: { today: st
 
   const fields: Field[] = [
     { name: "title", label: "Title", required: true, full: true },
-    { name: "kind", label: "Type", type: "select", required: true, options: [{ value: "event", label: "Event" }, { value: "reminder", label: "Reminder" }, { value: "deadline", label: "Deadline" }] },
+    { name: "kind", advanced: true, label: "Type", type: "select", required: true, options: [{ value: "event", label: "Event" }, { value: "reminder", label: "Reminder" }, { value: "deadline", label: "Deadline" }] },
     { name: "all_day", label: "All day", type: "checkbox" },
     { name: "start_at", label: "Starts", type: "datetime", required: true },
     { name: "end_at", label: "Ends", type: "datetime" },
-    { name: "recurrence", label: "Repeats", type: "select", options: [{ value: "daily", label: "Daily" }, { value: "weekly", label: "Weekly" }, { value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly" }] },
-    { name: "recurrence_until", label: "Repeat until", type: "date", showIf: (v) => !!v.recurrence },
-    { name: "location", label: "Location" },
-    { name: "color", label: "Color", type: "color" },
-    { name: "description", label: "Description", type: "textarea" },
+    { name: "recurrence", advanced: true, label: "Repeats", type: "select", options: [{ value: "daily", label: "Daily" }, { value: "weekly", label: "Weekly" }, { value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly" }] },
+    { name: "recurrence_until", advanced: true, label: "Repeat until", type: "date", showIf: (v) => !!v.recurrence },
+    { name: "location", advanced: true, label: "Location" },
+    { name: "color", advanced: true, label: "Color", type: "color" },
+    { name: "description", advanced: true, label: "Description", type: "textarea" },
   ];
 
   const newEvent = (date: string, hour = 9) => {
