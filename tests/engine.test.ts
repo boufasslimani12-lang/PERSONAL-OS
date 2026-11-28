@@ -357,3 +357,100 @@ test("zone rules: server-built offsets drive conversions, matching Intl and catc
   assert.equal(fromZonedWallTime("2026-06-30T09:00"), "2026-06-30T09:00:00.000Z");
   setAppTimeZone(undefined);
 });
+
+// ---------------------------------------------------------------------------
+// Languages (one language's rows at a time)
+// ---------------------------------------------------------------------------
+import { cefrIndex, levelLadder, weekTotals, weeklyGoals, dueWords, skillStatus, insights, nextStep, weeklySeries, vocabularyGrowth, formatResult, SKILLS } from "../lib/engine/languages.ts";
+
+const TODAY = "2026-11-26"; // Thursday; week = Mon 23 … Sun 29
+const sess = (session_date: string, skill: string, duration_minutes: number) => ({ session_date, skill, duration_minutes });
+const word = (extra: Partial<{ status: string; next_review_on: string; repetitions: number; added_on: string; reviewed_on: string | null }> = {}) =>
+  ({ status: "new", next_review_on: "2026-12-30", repetitions: 0, added_on: "2026-11-01", reviewed_on: null, ...extra });
+const noGoals = { weekly_goal_minutes: 0, weekly_goal_sessions: null, weekly_goal_words: null, focus_skill: null, focus_skill_minutes: null };
+
+test("languages: CEFR ladder uses the recorded level only", () => {
+  assert.equal(cefrIndex("A0"), 0);
+  assert.equal(cefrIndex("B2"), 4);
+  const l = levelLadder("A2", "B2");
+  assert.deepEqual(l.reached, ["A1", "A2"]);
+  assert.equal(l.next, "B1");
+  assert.equal(l.toGo, 2);
+  assert.equal(l.pct, 50);
+  assert.equal(levelLadder("C1", "B2").targetReached, true);
+  assert.equal(levelLadder("C1", "B2").next, null);
+  assert.equal(levelLadder("A0", "A2").pct, 0);
+});
+
+test("languages: week totals and weekly goals only count this week", () => {
+  const sessions = [sess("2026-11-23", "speaking", 30), sess("2026-11-26", "listening", 45), sess("2026-11-22", "speaking", 60)];
+  const words = [word({ added_on: "2026-11-24" }), word({ added_on: "2026-11-20" }), word({ added_on: "2026-11-25", reviewed_on: "2026-11-25" })];
+  const wk = weekTotals(sessions, words, TODAY);
+  assert.equal(wk.minutes, 75);
+  assert.equal(wk.sessions, 2);
+  assert.equal(wk.wordsAdded, 2);
+  assert.equal(wk.wordsReviewed, 1);
+  assert.equal(wk.bySkill.speaking, 30);
+  const goals = weeklyGoals({ weekly_goal_minutes: 240, weekly_goal_sessions: 2, weekly_goal_words: null, focus_skill: "listening", focus_skill_minutes: 60 }, wk);
+  assert.deepEqual(goals.map((g) => [g.key, g.done, g.target, g.met]), [["minutes", 75, 240, false], ["sessions", 2, 2, true], ["focus", 45, 60, false]]);
+  assert.equal(weeklyGoals(noGoals, wk).length, 0); // unset objectives are not shown
+});
+
+test("languages: due words exclude learned items", () => {
+  const due = dueWords([word({ next_review_on: TODAY }), word({ next_review_on: "2026-11-01", status: "learned" }), word({ next_review_on: "2026-11-27" })], TODAY);
+  assert.equal(due.length, 1);
+});
+
+test("languages: skill status never infers a level from practice", () => {
+  const sessions = [sess("2026-11-25", "speaking", 600)];
+  const s = skillStatus("speaking", sessions, [], "B1", TODAY);
+  assert.equal(s.level, null);
+  assert.equal(s.latest, null);
+  assert.equal(s.needsAttention, false);
+  assert.equal(s.recentMinutes, 600);
+  // stale practice → attention
+  const stale = skillStatus("reading", [sess("2026-11-01", "reading", 30)], [], "B1", TODAY);
+  assert.equal(stale.needsAttention, true);
+  assert.match(stale.reason!, /25 days/);
+  // assessed below the overall level → attention; latest assessment wins
+  const a = [
+    { skill: "writing", assessed_on: "2026-10-01", level: "B1", score: null, max_score: null },
+    { skill: "writing", assessed_on: "2026-11-20", level: "A2", score: 14, max_score: 20 },
+  ];
+  const w = skillStatus("writing", [sess("2026-11-24", "writing", 20)], a, "B1", TODAY);
+  assert.equal(w.level, "A2");
+  assert.equal(w.history.length, 2);
+  assert.match(w.reason!, /below your B1/);
+  assert.equal(formatResult(a[1]), "A2 · 14/20");
+  assert.equal(formatResult({ level: null, score: 7.25, max_score: null }), "7.3");
+});
+
+test("languages: insights and next step come from recorded data only", () => {
+  const skills = SKILLS.map((k) => skillStatus(k, [], [], "A2", TODAY));
+  assert.deepEqual(insights({ sessions: [], words: [], goals: noGoals, today: TODAY, skills }), []);
+  assert.equal(nextStep({ sessions: [], words: [], goals: noGoals, today: TODAY, skills }).kind, "session");
+
+  const sessions = [sess("2026-11-17", "listening", 20), sess("2026-11-24", "listening", 50), ...SKILLS.filter((k) => k !== "listening").map((k) => sess("2026-11-20", k, 10))];
+  const goals = { ...noGoals, weekly_goal_minutes: 60 };
+  const st = SKILLS.map((k) => skillStatus(k, sessions, [], "A2", TODAY));
+  const ins = insights({ sessions, words: [word({ next_review_on: TODAY })], goals, today: TODAY, skills: st });
+  assert.ok(ins.some((i) => i.text === "You completed 1 learning session this week (50m)."));
+  assert.ok(ins.some((i) => i.text.startsWith("Listening practice increased to 50m, from 20m")));
+  assert.ok(ins.some((i) => i.text.includes("almost complete")));
+  assert.ok(ins.some((i) => i.text === "1 vocabulary item is due for review."));
+
+  assert.equal(nextStep({ sessions, words: [word({ next_review_on: TODAY })], goals, today: TODAY, skills: st }).kind, "review");
+  const ns = nextStep({ sessions, words: [], goals, today: TODAY, skills: st });
+  assert.equal(ns.kind, "session"); // all skills practised recently, minutes goal unmet
+  assert.match(ns.detail, /10m left/);
+  const met = nextStep({ sessions, words: [], goals: noGoals, today: TODAY, skills: st });
+  assert.equal(met.kind, "assess");
+  const stale = SKILLS.map((k) => skillStatus(k, [...sessions, sess("2026-10-01", "speaking", 5)].filter((s) => s.skill !== "speaking" || s.session_date < "2026-11-01"), [], "A2", TODAY));
+  assert.deepEqual([nextStep({ sessions, words: [], goals, today: TODAY, skills: stale }).kind, nextStep({ sessions, words: [], goals, today: TODAY, skills: stale }).skill], ["practice", "speaking"]);
+});
+
+test("languages: weekly series and vocabulary growth", () => {
+  const series = weeklySeries([sess("2026-11-24", "reading", 30), sess("2026-11-17", "reading", 15), sess("2026-11-18", "speaking", 15)], TODAY, 3);
+  assert.deepEqual(series.map((s) => [s.from, s.minutes, s.sessions]), [["2026-11-09", 0, 0], ["2026-11-16", 30, 2], ["2026-11-23", 30, 1]]);
+  assert.deepEqual(vocabularyGrowth([{ added_on: "2026-11-10" }, { added_on: "2026-11-24" }], TODAY, 3).map((w) => w.words), [1, 1, 2]);
+});

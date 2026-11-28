@@ -709,8 +709,59 @@ export type Database = {
           },
         ]
       }
+      language_assessments: {
+        Row: {
+          assessed_on: string
+          created_at: string
+          id: string
+          language_id: string
+          level: string | null
+          max_score: number | null
+          notes: string | null
+          score: number | null
+          skill: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          assessed_on?: string
+          created_at?: string
+          id?: string
+          language_id: string
+          level?: string | null
+          max_score?: number | null
+          notes?: string | null
+          score?: number | null
+          skill: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          assessed_on?: string
+          created_at?: string
+          id?: string
+          language_id?: string
+          level?: string | null
+          max_score?: number | null
+          notes?: string | null
+          score?: number | null
+          skill?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "language_assessments_language_id_fkey"
+            columns: ["language_id"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       language_sessions: {
         Row: {
+          activity: string | null
           created_at: string
           duration_minutes: number
           id: string
@@ -718,10 +769,12 @@ export type Database = {
           notes: string | null
           session_date: string
           skill: string
+          source: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          activity?: string | null
           created_at?: string
           duration_minutes: number
           id?: string
@@ -729,10 +782,12 @@ export type Database = {
           notes?: string | null
           session_date?: string
           skill: string
+          source?: string | null
           updated_at?: string
           user_id?: string
         }
         Update: {
+          activity?: string | null
           created_at?: string
           duration_minutes?: number
           id?: string
@@ -740,6 +795,7 @@ export type Database = {
           notes?: string | null
           session_date?: string
           skill?: string
+          source?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -758,6 +814,8 @@ export type Database = {
           archived_at: string | null
           created_at: string
           current_level: string
+          focus_skill: string | null
+          focus_skill_minutes: number | null
           id: string
           name: string
           notes: string | null
@@ -766,11 +824,15 @@ export type Database = {
           updated_at: string
           user_id: string
           weekly_goal_minutes: number
+          weekly_goal_sessions: number | null
+          weekly_goal_words: number | null
         }
         Insert: {
           archived_at?: string | null
           created_at?: string
           current_level?: string
+          focus_skill?: string | null
+          focus_skill_minutes?: number | null
           id?: string
           name: string
           notes?: string | null
@@ -779,11 +841,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
           weekly_goal_minutes?: number
+          weekly_goal_sessions?: number | null
+          weekly_goal_words?: number | null
         }
         Update: {
           archived_at?: string | null
           created_at?: string
           current_level?: string
+          focus_skill?: string | null
+          focus_skill_minutes?: number | null
           id?: string
           name?: string
           notes?: string | null
@@ -792,6 +858,8 @@ export type Database = {
           updated_at?: string
           user_id?: string
           weekly_goal_minutes?: number
+          weekly_goal_sessions?: number | null
+          weekly_goal_words?: number | null
         }
         Relationships: []
       }
@@ -1710,39 +1778,51 @@ export type Database = {
       }
       vocabulary: {
         Row: {
+          category: string | null
           created_at: string
+          difficulty: string | null
           example: string | null
           id: string
           interval_days: number
           language_id: string
+          last_reviewed_at: string | null
           next_review_on: string
           repetitions: number
+          status: string
           term: string
           translation: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          category?: string | null
           created_at?: string
+          difficulty?: string | null
           example?: string | null
           id?: string
           interval_days?: number
           language_id: string
+          last_reviewed_at?: string | null
           next_review_on?: string
           repetitions?: number
+          status?: string
           term: string
           translation?: string | null
           updated_at?: string
           user_id?: string
         }
         Update: {
+          category?: string | null
           created_at?: string
+          difficulty?: string | null
           example?: string | null
           id?: string
           interval_days?: number
           language_id?: string
+          last_reviewed_at?: string | null
           next_review_on?: string
           repetitions?: number
+          status?: string
           term?: string
           translation?: string | null
           updated_at?: string

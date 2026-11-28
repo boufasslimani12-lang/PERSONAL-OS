@@ -103,10 +103,14 @@ export interface EntityFormProps {
   allowDelete?: boolean;
   /** custom transform before saving */
   transform?: (values: Values) => Values;
+  /** cross-field checks on the parsed values; return field → message for each problem */
+  validate?: (values: Values) => Record<string, string> | null;
   onSaved?: () => void;
+  /** called after a successful delete (e.g. to leave a page whose record is gone) */
+  onDeleted?: () => void;
 }
 
-export function EntityForm({ table, title, description, fields, open, onClose, record, extra, defaults, allowDelete = true, transform, onSaved }: EntityFormProps) {
+export function EntityForm({ table, title, description, fields, open, onClose, record, extra, defaults, allowDelete = true, transform, validate, onSaved, onDeleted }: EntityFormProps) {
   const db = useDb();
   const [values, setValues] = React.useState<Values>({});
   const [errors, setErrors] = React.useState<Record<string, string>>({});
@@ -139,9 +143,10 @@ export function EntityForm({ table, title, description, fields, open, onClose, r
     const parsed: Values = {};
     for (const f of visible) parsed[f.name] = fromInput(f, values[f.name]);
     const result = buildSchema(visible).safeParse(parsed);
-    if (!result.success) {
-      const errs: Record<string, string> = {};
-      for (const issue of result.error.issues) errs[String(issue.path[0])] = issue.message;
+    const custom = result.success ? validate?.(result.data as Values) : null;
+    if (!result.success || (custom && Object.keys(custom).length)) {
+      const errs: Record<string, string> = { ...custom };
+      if (!result.success) for (const issue of result.error.issues) errs[String(issue.path[0])] = issue.message;
       setErrors(errs);
       if (advanced.some((f) => errs[f.name])) setMoreOpen(true);
       return;
@@ -158,7 +163,10 @@ export function EntityForm({ table, title, description, fields, open, onClose, r
   async function del() {
     if (!record) return;
     if (!confirmDelete) return setConfirmDelete(true);
-    if (await db.remove(table, record.id)) onClose();
+    if (await db.remove(table, record.id)) {
+      onClose();
+      onDeleted?.();
+    }
   }
 
   const set = (name: string, v: unknown) => setValues((s) => ({ ...s, [name]: v }));

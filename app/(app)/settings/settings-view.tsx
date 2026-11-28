@@ -15,7 +15,7 @@ const EXPORT_TABLES: TableName[] = [
   "profiles", "life_areas", "goals", "milestones", "projects", "tasks", "task_completions", "habits", "habit_logs", "events",
   "exercises", "workout_templates", "workout_template_exercises", "workouts", "workout_sets", "body_metrics",
   "academic_years", "semesters", "subjects", "courses", "chapters", "lessons", "study_sessions", "assessments",
-  "languages", "language_sessions", "vocabulary", "skills", "skill_sessions", "skill_assessments", "resources",
+  "languages", "language_sessions", "vocabulary", "language_assessments", "skills", "skill_sessions", "skill_assessments", "resources",
   "finance_categories", "transactions", "savings_goals", "books", "growth_items", "notes", "attachments",
 ];
 

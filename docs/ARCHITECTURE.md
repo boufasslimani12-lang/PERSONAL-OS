@@ -41,6 +41,9 @@ tests/                    engine unit tests
 ## Active / inactive life areas
 `life_areas.is_active` is the single switch (Settings → Life areas). `lib/life-areas.ts` decides its effects:
 - **Navigation**: the app layout reads the areas on every render and hides the module page of each inactive area
+- **Language workspaces**: `/languages` lists one card per language; `/languages/[id]` is that language's own dashboard.
+  The page queries every table with `.eq("language_id", id)` (RLS limits rows to the owner); an unknown or foreign id
+  renders Not found. Skill levels come only from `language_assessments` (migration `20261129000001`).
 - **Navigation groups**: `lib/nav.ts` defines 13 entries in four groups (Today, Plan, Life, Insights). The Learning entry
   covers `/education`, `/languages`, `/skills/hard`, `/skills/soft` (route group `app/(app)/(learning)/`, shared tab bar);
   it points at the first visible page, so deactivating Education makes Learning open Languages. `lib/server/life-areas.ts`
