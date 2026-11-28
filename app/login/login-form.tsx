@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form";
 import { getSupabaseBrowser } from "@/lib/supabase/client";
+import { BrandLockup } from "@/components/layout/brand";
 
 export function LoginForm({ allowSignup }: { allowSignup: boolean }) {
   const router = useRouter();
@@ -50,10 +51,12 @@ export function LoginForm({ allowSignup }: { allowSignup: boolean }) {
 
   return (
     <form onSubmit={submit} className="w-full max-w-sm space-y-5 rounded-2xl border border-border bg-card p-6 shadow-xl">
-      <div className="space-y-2 text-center">
-        <span className="mx-auto grid size-11 place-items-center rounded-xl bg-foreground text-[12px] font-bold tracking-[0.06em] text-background" aria-hidden>BFS</span>
-        <h1 className="text-lg font-semibold">{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
-        <p className="text-xs text-muted-foreground">BFS Organisation — your private space to stay organised</p>
+      <div className="space-y-4 text-center">
+        <div className="flex justify-center border-b border-border pb-5"><BrandLockup size="lg" /></div>
+        <div className="space-y-1">
+          <h1 className="text-lg font-semibold">{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
+          <p className="text-xs text-muted-foreground">Your private space to stay organised</p>
+        </div>
       </div>
       <div className="space-y-1">
         <Label htmlFor="email">Email</Label>

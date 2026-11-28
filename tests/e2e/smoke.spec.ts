@@ -82,6 +82,22 @@ test.describe("organisation", () => {
   test("BFS Organisation brand, grouped navigation and Settings in the footer", async ({ page, problems }) => {
     await page.goto("/dashboard");
     await expect(page).toHaveTitle(/BFS Organisation/);
+    // logo: symbol + logotype in the sidebar, linking to the dashboard
+    const brand = page.locator("aside").getByRole("link", { name: "BFS Organisation — dashboard" });
+    await expect(brand.locator("svg")).toHaveCount(2);
+    await expect(brand).toContainText("Organisation");
+    // favicon, Apple icon and web manifest are declared and load (manifest too when signed out)
+    await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+    for (const sel of ['link[rel="icon"][type="image/svg+xml"]', 'link[rel="apple-touch-icon"]', 'link[rel="manifest"]']) {
+      const href = await page.locator(sel).getAttribute("href");
+      const res = await page.request.get(href!, { maxRedirects: 0 });
+      expect(res.status(), sel).toBe(200);
+    }
+    const anon = await page.context().browser()!.newContext();
+    const manifest = await (await anon.request.get(new URL("/manifest.webmanifest", page.url()).href, { maxRedirects: 0 })).json();
+    expect(manifest.name).toBe("BFS Organisation");
+    await anon.close();
     const nav = page.locator('aside nav[aria-label="Main"]');
     for (const group of ["Today", "Plan", "Life", "Insights"]) await expect(nav).toContainText(group);
     await expect(nav.getByRole("link")).toHaveCount(13);

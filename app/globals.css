@@ -16,6 +16,7 @@
   --primary-foreground: #ffffff;
   --accent: #e5f2ef;
   --accent-foreground: #0a5a4e;
+  --brand-accent: #4fc3a8; /* top module of the BFS symbol */
   --destructive: #c62828;
   --success: #15803d;
   --warning: #b45309;
@@ -39,6 +40,7 @@
   --primary-foreground: #06201b;
   --accent: #12302a;
   --accent-foreground: #a8eedd;
+  --brand-accent: #a8eedd;
   --destructive: #f2777a;
   --success: #4ade80;
   --warning: #f5b541;
