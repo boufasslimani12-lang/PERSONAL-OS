@@ -1,6 +1,8 @@
 import "server-only";
 import { requireUser } from "@/lib/supabase/server";
 import { getDateContext } from "@/lib/server/date-context";
+import { getProfile } from "@/lib/server/profile";
+import { getLifeAreas } from "@/lib/server/life-areas";
 import { addDaysISO, startOfMonthISO, addMonthsISO, endOfMonthISO } from "@/lib/dates";
 import { buildGoalProgressIndex } from "@/lib/engine/goals";
 import { aggregateConsistency } from "@/lib/engine/habits";
@@ -19,9 +21,10 @@ export async function loadLifeSnapshot() {
   const { today, tz } = dates;
   const historyFrom = addMonthsISO(startOfMonthISO(today), -6);
 
-  const [profile, areas, goals, milestones, tasks, completions, habits, habitLogs] = await Promise.all([
-    supabase.from("profiles").select("*").eq("user_id", user.id).maybeSingle(),
-    supabase.from("life_areas").select("*").order("sort_order"),
+  // Profile and life areas come from the request cache (already read by the layout).
+  const [profileRow, areaRows, goals, milestones, tasks, completions, habits, habitLogs] = await Promise.all([
+    getProfile(),
+    getLifeAreas(),
     supabase.from("goals").select("*").is("archived_at", null).order("target_date", { ascending: true, nullsFirst: false }),
     supabase.from("milestones").select("*").not("goal_id", "is", null),
     supabase.from("tasks").select("*").order("due_date", { ascending: true, nullsFirst: false }),
@@ -30,7 +33,9 @@ export async function loadLifeSnapshot() {
     supabase.from("habit_logs").select("*").gte("log_date", historyFrom),
   ]);
 
-  const err = [profile, areas, goals, milestones, tasks, completions, habits, habitLogs].find((r) => r.error)?.error;
+  const profile = { data: profileRow };
+  const areas = { data: areaRows };
+  const err = [goals, milestones, tasks, completions, habits, habitLogs].find((r) => r.error)?.error;
   if (err) throw new Error(err.message);
 
   const weekStartsOn = dates.weekStartsOn;

@@ -24,7 +24,9 @@ export async function updateSession(request: NextRequest, requestHeaders: Header
     },
   });
 
-  const { data } = await supabase.auth.getUser();
+  // Verifies the JWT locally (no Auth round trip with asymmetric signing keys) and refreshes an expired session.
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims?.sub);
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/"));
 
@@ -37,7 +39,7 @@ export async function updateSession(request: NextRequest, requestHeaders: Header
     return r;
   };
 
-  if (!data.user && !isPublic) return redirect("/login", path === "/" ? "" : `?next=${encodeURIComponent(path)}`);
-  if (data.user && path === "/login") return redirect("/dashboard");
+  if (!signedIn && !isPublic) return redirect("/login", path === "/" ? "" : `?next=${encodeURIComponent(path)}`);
+  if (signedIn && path === "/login") return redirect("/dashboard");
   return response;
 }

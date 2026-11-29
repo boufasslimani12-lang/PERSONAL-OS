@@ -4,6 +4,8 @@ import {
   Briefcase, Moon, Wallet, Sprout, NotebookPen, Flame, ChevronRight, Plus, PenLine, type LucideIcon,
 } from "lucide-react";
 import { loadLifeSnapshot, SCORE_WINDOW_DAYS } from "@/lib/server/snapshot";
+import { requireUser } from "@/lib/supabase/server";
+import { getDateContext } from "@/lib/server/date-context";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge, EmptyState, Progress, ProgressRing } from "@/components/ui/misc";
 import { TaskCheck } from "@/components/shared/task-row";
@@ -34,18 +36,22 @@ const QUICK_ACTIONS = [
 ];
 
 export default async function DashboardPage() {
-  const s = await loadLifeSnapshot();
-  const { supabase, today, dates } = s;
+  const { supabase } = await requireUser();
+  const { today: day } = await getDateContext();
+  const in7d = addDaysISO(day, 7);
+  const in14d = addDaysISO(day, 14);
+  const [s, events, assessments, projects] = await Promise.all([
+    loadLifeSnapshot(),
+    supabase.from("events").select("*").lte("start_at", eventRangeUpperBound(in7d)).or(eventRangeFilter(day)),
+    supabase.from("assessments").select("id,title,due_date,kind").eq("status", "pending").gte("due_date", day).lte("due_date", in14d),
+    supabase.from("projects").select("id,title,due_date").is("archived_at", null).not("status", "in", "(completed,cancelled)").gte("due_date", day).lte("due_date", in14d),
+  ]);
+  const { today, dates } = s;
   const hidden = new Set<string>(Array.isArray(s.profile?.dashboard_widgets) ? (s.profile!.dashboard_widgets as string[]) : []);
   const show = (k: string) => !hidden.has(k);
   const in7 = addDaysISO(today, 7);
   const in14 = addDaysISO(today, 14);
 
-  const [events, assessments, projects] = await Promise.all([
-    supabase.from("events").select("*").lte("start_at", eventRangeUpperBound(in7)).or(eventRangeFilter(today)),
-    supabase.from("assessments").select("id,title,due_date,kind").eq("status", "pending").gte("due_date", today).lte("due_date", in14),
-    supabase.from("projects").select("id,title,due_date").is("archived_at", null).not("status", "in", "(completed,cancelled)").gte("due_date", today).lte("due_date", in14),
-  ]);
 
   const areaById = new Map(s.areas.map((a) => [a.id, a]));
 

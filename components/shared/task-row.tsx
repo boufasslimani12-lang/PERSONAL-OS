@@ -1,4 +1,5 @@
 "use client";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Repeat, CornerDownRight } from "lucide-react";
 import { Badge } from "@/components/ui/misc";
@@ -9,15 +10,45 @@ import { cn } from "@/lib/utils";
 import type { Task } from "@/lib/types";
 
 export function TaskCheck({ task, size = "md" }: { task: Task; size?: "sm" | "md" }) {
-  const { complete, reopen, pending } = useTaskActions();
-  const done = task.status === "done";
+  const { complete, reopen } = useTaskActions();
+  const [busy, setBusy] = useState(false);
+  const serverDone = task.status === "done";
+  // Optimistic: flip at once, keep until the refreshed task matches, revert on error.
+  // Recurring tasks roll forward instead of becoming "done", so they wait for the server.
+  const rollsForward = Boolean(task.recurrence && task.due_date);
+  const [shown, setShown] = useState<boolean | null>(null);
+  if (shown !== null && !busy && shown === serverDone) setShown(null);
+  const done = shown ?? serverDone;
+  // One write sequence at a time; a click meanwhile is shown at once and applied afterwards (last click wins).
+  const wanted = useRef<boolean | null>(null);
+  const running = useRef(false);
+  async function toggle() {
+    const target = !done;
+    if (rollsForward && running.current) return; // a recurring task rolls forward: wait for the server
+    if (!(target && rollsForward)) setShown(target);
+    wanted.current = target;
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    let state = serverDone;
+    while (wanted.current !== null && wanted.current !== state) {
+      const goal = wanted.current;
+      if (!(goal ? await complete(task) : await reopen(task))) { wanted.current = null; setShown(null); break; }
+      state = goal;
+      if (rollsForward) break;
+    }
+    wanted.current = null;
+    running.current = false;
+    setBusy(false);
+  }
   return (
     <button
-      disabled={pending}
-      onClick={(e) => { e.stopPropagation(); return done ? reopen(task) : complete(task); }}
+      aria-busy={busy || undefined}
+      onClick={(e) => { e.stopPropagation(); void toggle(); }}
       aria-label={done ? "Mark as not done" : "Mark as done"}
       className={cn(
-        "grid shrink-0 place-items-center rounded-full border-2 transition-colors disabled:opacity-50",
+        "grid shrink-0 place-items-center rounded-full border-2 transition-colors",
+        busy && rollsForward && "opacity-50",
         size === "sm" ? "size-4" : "size-5",
         done ? "border-success bg-success text-white" : "border-muted-foreground/40 hover:border-primary",
       )}

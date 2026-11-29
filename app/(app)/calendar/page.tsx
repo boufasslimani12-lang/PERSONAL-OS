@@ -3,6 +3,7 @@ import { addDaysISO } from "@/lib/dates";
 import { getDateContext } from "@/lib/server/date-context";
 import { eventRangeFilter, eventRangeUpperBound, expandEvents } from "@/lib/engine/calendar";
 import { CalendarView, type CalItem } from "./calendar-view";
+import { getLifeAreas } from "@/lib/server/life-areas";
 
 export const metadata = { title: "Calendar" };
 
@@ -21,7 +22,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     supabase.from("study_sessions").select("id,started_at,duration_minutes,subject_id,subjects(name)").gte("started_at", from).lte("started_at", `${to}T23:59:59`),
     supabase.from("goals").select("id,title,target_date,status").is("archived_at", null).gte("target_date", from).lte("target_date", to),
     supabase.from("assessments").select("id,title,due_date,kind").gte("due_date", from).lte("due_date", to),
-    supabase.from("life_areas").select("id,color"),
+    getLifeAreas().then((data) => ({ data, error: null })),
   ]);
   for (const r of [events, tasks, workouts, study, goals, assessments, areas]) if (r.error) throw new Error(r.error.message);
   const areaColor = new Map(areas.data!.map((a) => [a.id, a.color]));

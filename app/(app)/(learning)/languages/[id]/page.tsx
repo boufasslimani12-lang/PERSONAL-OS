@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { LanguageDashboard } from "./language-dashboard";
@@ -8,11 +9,16 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Props = { params: Promise<{ id: string }> };
 
+/** Shared by generateMetadata and the page: one query per request. */
+const getLanguage = cache(async (id: string) => {
+  const { supabase } = await requireUser();
+  return supabase.from("languages").select("*").eq("id", id).maybeSingle();
+});
+
 export async function generateMetadata({ params }: Props) {
   const { id } = await params;
   if (!UUID.test(id)) return { title: "Languages" };
-  const { supabase } = await requireUser();
-  const { data } = await supabase.from("languages").select("name").eq("id", id).maybeSingle();
+  const { data } = await getLanguage(id);
   return { title: data?.name ?? "Languages" };
 }
 
@@ -22,7 +28,7 @@ export default async function LanguagePage({ params }: Props) {
   if (!UUID.test(id)) notFound();
   const { supabase } = await requireUser();
   const [language, all, sessions, vocab, assessments, resources] = await Promise.all([
-    supabase.from("languages").select("*").eq("id", id).maybeSingle(),
+    getLanguage(id),
     supabase.from("languages").select("id,name").is("archived_at", null).order("created_at"),
     supabase.from("language_sessions").select("*").eq("language_id", id).order("session_date", { ascending: false }).order("created_at", { ascending: false }),
     supabase.from("vocabulary").select("*").eq("language_id", id).order("created_at", { ascending: false }),

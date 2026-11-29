@@ -98,11 +98,11 @@ export function MobileNav({ hiddenHrefs }: { hiddenHrefs: string[] }) {
   const primary = NAV.filter((n) => MOBILE_PRIMARY.includes(n.href));
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background px-4 lg:hidden">
         <Brand />
         <div className="flex"><SettingsLink /><ThemeToggle /><SignOut /></div>
       </header>
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Quick">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Quick">
         {primary.map((n) => (
           <Link key={n.href} href={n.href} aria-current={isOnPage(path, n.href) ? "page" : undefined}
             className={cn("flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium", isOnPage(path, n.href) ? "text-primary" : "text-muted-foreground")}>

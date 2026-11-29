@@ -1,14 +1,13 @@
 import { requireUser } from "@/lib/supabase/server";
 import { SettingsView } from "./settings-view";
+import { getLifeAreas } from "@/lib/server/life-areas";
+import { getProfile } from "@/lib/server/profile";
 
 export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
-  const { supabase, user } = await requireUser();
-  const [profile, areas] = await Promise.all([
-    supabase.from("profiles").select("*").eq("user_id", user.id).maybeSingle(),
-    supabase.from("life_areas").select("*").order("sort_order"),
-  ]);
-  if (areas.error) throw new Error(areas.error.message);
-  return <SettingsView email={user.email ?? ""} profile={profile.data} areas={areas.data!} />;
+  const { user } = await requireUser();
+  // Both come from the request cache (already read by the app layout).
+  const [profile, areas] = await Promise.all([getProfile(), getLifeAreas()]);
+  return <SettingsView email={user.email ?? ""} profile={profile} areas={areas} />;
 }

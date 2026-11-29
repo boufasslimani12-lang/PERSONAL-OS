@@ -6,13 +6,14 @@ import { DateProvider } from "@/components/providers/date-provider";
 import { getDateContext } from "@/lib/server/date-context";
 import { InactiveAreaNotice } from "@/components/layout/inactive-area-notice";
 import { getNavAreas } from "@/lib/server/life-areas";
+import { getProfile } from "@/lib/server/profile";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const missing = missingSupabaseEnv();
   if (missing.length) return <SetupRequired missing={missing} />;
-  const { supabase, user } = await requireUser();
-  const [{ data: profile }, { inactivePages, hiddenHrefs }, dates] = await Promise.all([
-    supabase.from("profiles").select("display_name").eq("user_id", user.id).maybeSingle(),
+  const { user } = await requireUser();
+  const [profile, { inactivePages, hiddenHrefs }, dates] = await Promise.all([
+    getProfile(),
     // Read on every render (router.refresh included), so toggling an area in Settings updates the navigation at once.
     getNavAreas(),
     getDateContext(),

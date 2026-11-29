@@ -12,6 +12,9 @@ Private single-user life-management app. Next.js 16 App Router + Supabase. Read 
   server Supabase client, then render a `"use client"` view component that receives plain data.
 - **Never pass functions or components (e.g. Lucide icons) from a Server Component to a Client Component.**
   Pass strings/data instead (charts take `valueFormat`, not `format`, from server code).
+- **Data loading**: `requireUser()` verifies the JWT locally (`getClaims`); read the profile/life areas via `getProfile()` /
+  `getLifeAreas()` (request-cached). One `Promise.all` per page; no dependent second round trip (use `!inner` joins).
+  See `docs/PERFORMANCE.md`.
 - **Mutations** happen client-side via `useDb()` (`lib/hooks/use-db.ts`) → Supabase with RLS → `router.refresh()`.
 - **Navigation**: `lib/nav.ts` holds 13 grouped entries (Today / Plan / Life / Insights). Education, Languages and
   Hard/Soft skills live under one "Learning" entry (`app/(app)/(learning)/` route group with section tabs). Don't add

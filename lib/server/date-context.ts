@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { requireUser } from "@/lib/supabase/server";
+import { getProfile } from "@/lib/server/profile";
 import { buildZoneRules, dateInZone, hourInZone, isValidTimeZone, type ZoneRules } from "@/lib/dates";
 
 export const DEFAULT_TIME_ZONE = "Africa/Casablanca";
@@ -25,8 +25,7 @@ function zoneRules(tz: string, now: Date): ZoneRules {
  * Cached per request.
  */
 export const getDateContext = cache(async () => {
-  const { supabase, user } = await requireUser();
-  const { data } = await supabase.from("profiles").select("timezone, week_starts_on").eq("user_id", user.id).maybeSingle();
+  const data = await getProfile();
   const tz = isValidTimeZone(data?.timezone) ? data!.timezone : DEFAULT_TIME_ZONE;
   const now = new Date();
   return {

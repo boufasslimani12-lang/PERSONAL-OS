@@ -30,5 +30,5 @@ export default async function globalSetup(config: FullConfig) {
   await browser.close();
 
   // Separate fresh accounts for suites that assert exact counts, so file order never matters.
-  for (const label of ["dashboard", "fitness", "languages"]) await createIsolatedUser(baseURL, label);
+  for (const label of ["dashboard", "fitness", "languages", "interactions"]) await createIsolatedUser(baseURL, label);
 }
